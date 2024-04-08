@@ -82,6 +82,8 @@ For safety reasons it's recommended to **always use a pair code**. The *pair cod
 
 While you could prompt the user to input their *pair code* in the app every time they want to use the device, it's recommended to store this code in your local encrypted storage (locked with a pin or biometric feature of the user). By doing so you will be able to unlock the device automatically once it's detected.
 
+You should also instruct your users to backup the *pair code* together with their mnemonic: while it isn't part of the seed (and thus the funds would be recoverable just with the mnemonic), if the user were to lose or switch to a new phone they would have to re-pair with the portal by entering this code. If your app has some form of encrypted backup it might be wise to also store the *pair code* there, so that the user restoring your backup wouldn't have to type the code manually.
+
 ### `restoreMnemonic(mnemonic, network, pairCode)`
 
 Similar to `generateMnemonic`, but instead of generating a new key it will import an existing mnemonic.
@@ -93,3 +95,33 @@ There are obvious security tradeoffs here, since the mnemonic will, even if for 
 It's recommended to use this call to "move" an existing hot wallet into a Portal: you could offer this option to your users so that they don't have to move their funds to a new key. This is naturally less safe than generating a new key, but it would still be a huge improvement over simply keeping the key hot in your app.
 
 The same recommendations over the *pair code* under the `generateMnenonic` session apply here too. 
+
+### `resume()`
+
+This call resumes a suspended initialization sequence. This could happen if the device accidentally powers off while the user is confirming the mnemonic.
+
+If the user brings back the device to their phone it will only show a "LOADING" screen, until this call is performed in the app.
+
+By reading the status (see `getStatus()`) you can figure out whether you need to perform this call. See the description of the `unverified` field to learn more.
+
+### `publicDescriptor()`
+
+This call will request the device for its descriptor, only containing public keys naturally.
+
+The user will have to confirm this action by pressing the button for a few seconds.
+
+### `signPsbt(psbt)`
+
+This call will request the device to sign a PSBT.
+
+The PSBT should have all the metadata (BIP32 derivations) required for the Portal to understand how to derive its keys. It should also contain the `non_witness_utxo` field for every non-Taproot input, and the `witness_utxo` one for Taproot inputs.
+
+### `updateFirmware(binary)`
+
+This call will perform a firmware update of the device. The binary should be a signed firmware blob, as available on GitHub.
+
+In the future a dedicated endpoint on our website will be provided so that the latest release can be queried and downloaded.
+
+The update can only be performed on an initialized and unlocked device, unless you have a very old development device with a very old firmware (see more details about the existing device below).
+
+The firmware update will take a few minutes to complete: if the device were to reset during the process you should simply call `updateFirmware` once again and it will resume from the last checkpoint saved.
