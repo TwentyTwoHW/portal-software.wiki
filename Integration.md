@@ -125,3 +125,30 @@ In the future a dedicated endpoint on our website will be provided so that the l
 The update can only be performed on an initialized and unlocked device, unless you have a very old development device with a very old firmware (see more details about the existing device below).
 
 The firmware update will take a few minutes to complete: if the device were to reset during the process you should simply call `updateFirmware` once again and it will resume from the last checkpoint saved.
+
+If you are having troubles with failed updates you could try removing your phone's case to make sure Portal is as close as possible to the NFC coil of the smartphone.
+
+## Existing Devices
+
+There are three revisions of development devices out in the wild: revisions 2A, 2B and 2C.
+
+### Rev. 2A
+
+These devices can be recognized by their smaller size and the fact that they have visible ICs on the front side.
+
+![rev-2a](https://github.com/TwentyTwoHW/portal-software/assets/3058409/41521df8-c1d6-49dd-aa76-422705d6442a)
+
+These devices are known for being slightly unreliable with software updates. This has been improved in the next revisions.
+
+### Rev. 2B
+
+These devices have protected ICs on the back side, plus a larger user button. They can be recognized by their shiny black look and the round button graphic on the right side.
+
+![rev-2b](https://github.com/TwentyTwoHW/portal-software/assets/3058409/56c82854-9ae7-4a7c-8cde-e73124dfd942)
+
+### Rev. 2C
+
+This device is the latest revision which includes mounts for the front display cover and an updated button look. They can also be recognized by their matte black design, gold TwentyTwo logo, and as mentioned the updated button graphic.
+
+![rev-2c](https://github.com/TwentyTwoHW/portal-software/assets/3058409/3e1335c5-d1ca-4aa2-9ca6-80b79c5b80a1)
+
