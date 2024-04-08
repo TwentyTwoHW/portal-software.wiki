@@ -42,3 +42,54 @@ Calling `poll()` will return an instance of `NfcOut`, which contains the binary 
 
 The structure is thread-safe and can be safely called simultaneously from multiple threads/tasks. The most important detail to keep in mind is that you should always drive the polling loop forward, otherwise everything will hang: when a call like `getStatus()` is made, the library internally constructs the message and starts queueing the fragments so that the next `poll()` call can pick them up and send them to the device. If you forget to call `poll()` the fragments will just queue up and nothing will happen.
 
+### `getStatus()`
+
+This method will read and return the status of the device. The returned `CardStatus` struct is defined as:
+
+```rust
+pub struct CardStatus {
+    pub initialized: bool,
+    pub unverified: Option<bool>,
+    pub unlocked: bool,
+    pub network: Option<model::bitcoin::Network>,
+}
+```
+
+Most fields are self-explanatory, but to clarify them:
+
+- **initialized** is set when the device has a private key inside.
+- **unverified** is set when the device is being initialized, but the user hasn't completed the mnemonic verification yet. If it's `Some(true)` it means there's also a *pair code* being set, if it's `Some(false)` there isn't.
+- **unlocked** is set to `false` if the device is protected with a *pair code*, which needs to be sent with `unlock(pairCode)`.
+- **network** then network is only available after the device is initialized
+
+This call can be performed at any time, whether the device is initialized, locked, or ready.
+
+### `unlock(pairCode)`
+
+This call unlocks a locked device by providing the pair code.
+
+### `generateMnemonic(words, network, pairCode)`
+
+This call will tell an uninitialized device to generate a new mnemonic and display it to the user for confirmation.
+
+The device currently supports 12 or 24 words mnemonic.
+
+The *pair code*, if set, will lock the device such that it will have to be unlocked every time by calling `unlock(pairCode)` whenever the device is rebooted. This acts effectively as a PIN, but it's provided by the app instead of being typed on the device.
+
+#### Recommendations
+
+For safety reasons it's recommended to **always use a pair code**. The *pair code* should be a randomly generated string of at least 12 characters in length. If you want to let the user disable the *pair code* entirely, or provide a custom code you should be very clear about the security trade-offs: using a very easy to guess code will make the device more susceptible to physical attacks. With no code anybody who has physical access to the device can spend its funds.
+
+While you could prompt the user to input their *pair code* in the app every time they want to use the device, it's recommended to store this code in your local encrypted storage (locked with a pin or biometric feature of the user). By doing so you will be able to unlock the device automatically once it's detected.
+
+### `restoreMnemonic(mnemonic, network, pairCode)`
+
+Similar to `generateMnemonic`, but instead of generating a new key it will import an existing mnemonic.
+
+There are obvious security tradeoffs here, since the mnemonic will, even if for a short amount of time, be readable by the app.
+
+#### Recommendations
+
+It's recommended to use this call to "move" an existing hot wallet into a Portal: you could offer this option to your users so that they don't have to move their funds to a new key. This is naturally less safe than generating a new key, but it would still be a huge improvement over simply keeping the key hot in your app.
+
+The same recommendations over the *pair code* under the `generateMnenonic` session apply here too. 
